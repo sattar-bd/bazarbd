@@ -86,7 +86,7 @@ th{background:#f0f6fa;color:#526d7a}
 
 /* Compact login screen that resizes to the visible area above the mobile keyboard */
 html{scroll-padding-top:12px;scroll-padding-bottom:18px}
-#login.login{max-width:390px;margin:8px auto 14px;padding:12px;max-height:calc(var(--visible-vh, 100dvh) - 78px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-behavior:auto}
+#login.login{max-width:390px;margin:8px auto 14px;padding:12px;max-height:calc(var(--visible-vh, 100dvh) - 78px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scroll-behavior:smooth;scroll-padding-block:16px}
 #login h2{font-size:19px;margin:0 0 5px}
 #login .notice{padding:7px 9px;font-size:10px;line-height:1.4}
 #login h3{font-size:14px;margin-top:9px!important;margin-bottom:3px}
@@ -143,6 +143,8 @@ try {
   firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
   cloudDb = firebase.firestore();
   firebaseAuth = firebase.auth();
+  // Keep admin Firebase login across app/browser restarts on this device.
+  firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err=>console.error('Auth persistence setup failed:',err));
   firebaseReady = true;
 } catch (err) {
   console.error('Firebase initialization failed:', err);
@@ -210,7 +212,32 @@ async function adminLogin(){
 }
 function customerLogin(){let id=document.getElementById('loginId').value.trim(),pin=document.getElementById('loginPin').value;let u=db.users.find(x=>x.role==='user'&&x.id===id&&x.pin===pin);if(!u){alert('Login ID অথবা PIN সঠিক নয়');return}if(firebaseAuth&&firebaseAuth.currentUser){cloudSyncEnabled=true}else{cloudSyncEnabled=false}current=u;localStorage.setItem('mmm_remember_customer',id);enterApp()}
 function restoreCustomerSession(){if(firebaseAuth&&firebaseAuth.currentUser)return;let id=localStorage.getItem('mmm_remember_customer');if(!id)return;let u=db.users.find(x=>x.role==='user'&&x.id===id);if(u){current=u;cloudSyncEnabled=false;enterApp()}}
-window.addEventListener('load',()=>setTimeout(restoreCustomerSession,250));
+// Restore an existing Firebase admin session when the app is reopened.
+let restoringAdminSession=false;
+if(firebaseAuth){
+  firebaseAuth.onAuthStateChanged(async user=>{
+    if(!user || current || restoringAdminSession) return;
+    if((user.email||'').toLowerCase()!=='sattar124@gmail.com') return;
+    restoringAdminSession=true;
+    try{
+      const snap=await cloudDb.collection('appData').doc('main').get();
+      if(snap.exists && snap.data().data){
+        db=normalizeData(mergeLocalPins(snap.data().data));
+        localStorage.setItem(KEY,JSON.stringify(db));
+      }
+      cloudSyncEnabled=true;
+      current=db.users.find(u=>u.role==='admin')||{id:'admin',name:'Administrator',role:'admin'};
+      enterApp();
+      startCloudListener();
+      setCloudStatus('Firebase ক্লাউড সিঙ্ক চালু',true);
+    }catch(err){
+      console.error('Admin session restore failed:',err);
+      cloudSyncEnabled=false;
+      // Keep the Firebase session; show login screen so the admin can retry.
+    }finally{restoringAdminSession=false;}
+  });
+}
+window.addEventListener('load',()=>setTimeout(restoreCustomerSession,500));
 function enterApp(){document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('logout').classList.remove('hidden');document.getElementById('who').textContent=current.name;tab='home';render()}
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -377,44 +404,47 @@ function backup(){let a=document.createElement('a'),url=URL.createObjectURL(new 
 function restore(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.users||!x.entries||!x.loans)throw 0;if(!confirm('বর্তমান ডাটা রিপ্লেস করে ব্যাকআপ Restore করবেন?'))return;db=x;save();current=db.users.find(u=>u.id===current.id)||db.users[0];render();alert('Restore সম্পন্ন')}catch(e){alert('ব্যাকআপ ফাইলটি সঠিক নয়')}};r.readAsText(f)}
 </script>
 <script>
-// Track the actually visible mobile viewport; Android keyboards do not always resize 100dvh.
+// Keep the focused login field visible above Android/iOS on-screen keyboards.
 (function(){
   const login=document.getElementById('login');
-  const viewport=window.visualViewport;
-  function updateVisibleHeight(){
-    const h=viewport ? viewport.height : window.innerHeight;
-    document.documentElement.style.setProperty('--visible-vh',Math.max(240,h)+'px');
+  if(!login)return;
+  const vv=window.visualViewport;
+  let revealTimer=null;
+  function syncViewport(){
+    const height=vv ? vv.height : window.innerHeight;
+    const top=vv ? vv.offsetTop : 0;
+    document.documentElement.style.setProperty('--visible-vh',Math.max(220,height)+'px');
+    document.documentElement.style.setProperty('--visible-top',Math.max(0,top)+'px');
+    login.style.maxHeight=Math.max(180,height- top - 78)+'px';
   }
-  updateVisibleHeight();
-  if(viewport){viewport.addEventListener('resize',updateVisibleHeight);viewport.addEventListener('scroll',updateVisibleHeight);}
-  window.addEventListener('resize',updateVisibleHeight);
-  function revealField(field){
-    if(!login || !field || !field.matches('#login input'))return;
-    updateVisibleHeight();
-    // Wait for the keyboard animation, then scroll the login card itself if needed.
-    window.setTimeout(function(){
-      const cardRect=login.getBoundingClientRect();
-      const fieldRect=field.getBoundingClientRect();
-      const visibleBottom=viewport ? viewport.offsetTop+viewport.height : window.innerHeight;
-      const topLimit=Math.max(cardRect.top,8);
-      const bottomLimit=Math.min(cardRect.bottom,visibleBottom-12);
-      if(fieldRect.bottom>bottomLimit){
-        login.scrollTop += fieldRect.bottom-bottomLimit+18;
-      }else if(fieldRect.top<topLimit){
-        login.scrollTop -= topLimit-fieldRect.top+12;
+  function reveal(field){
+    if(!field || !field.matches('#login input') || login.classList.contains('hidden'))return;
+    syncViewport();
+    [120,350,650].forEach(delay=>setTimeout(()=>{
+      if(document.activeElement!==field)return;
+      const visibleTop=vv ? vv.offsetTop : 0;
+      const visibleBottom=visibleTop+(vv ? vv.height : window.innerHeight);
+      const card=login.getBoundingClientRect();
+      const input=field.getBoundingClientRect();
+      // Bring the card into the visible viewport, then scroll inside the card.
+      if(card.top<visibleTop+6) window.scrollBy(0,card.top-visibleTop-8);
+      else if(card.bottom>visibleBottom-8 && login.scrollHeight<=login.clientHeight+2) window.scrollBy(0,card.bottom-visibleBottom+12);
+      const r=field.getBoundingClientRect();
+      const usableBottom=Math.min(visibleBottom-18,login.getBoundingClientRect().bottom-10);
+      if(r.bottom>usableBottom) login.scrollTop += r.bottom-usableBottom+22;
+      else if(r.top<visibleTop+12) login.scrollTop -= visibleTop+12-r.top+12;
+      // Final browser-level adjustment handles keyboards that pan the visual viewport.
+      const finalRect=field.getBoundingClientRect();
+      if(finalRect.bottom>visibleBottom-12 || finalRect.top<visibleTop+4){
+        field.scrollIntoView({behavior:'smooth',block:'center'});
       }
-      // If the card itself is below the visible viewport, move the page as well.
-      const updated=field.getBoundingClientRect();
-      if(updated.bottom>visibleBottom-10 || updated.top<8){
-        field.scrollIntoView({behavior:'auto',block:'nearest'});
-      }
-    },320);
+    },delay));
   }
-  document.addEventListener('focusin',function(event){revealField(event.target);});
-  if(viewport)viewport.addEventListener('resize',function(){
-    const active=document.activeElement;
-    if(active && active.matches && active.matches('#login input'))revealField(active);
-  });
+  syncViewport();
+  window.addEventListener('resize',syncViewport,{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(syncViewport,250),{passive:true});
+  if(vv){vv.addEventListener('resize',()=>{syncViewport();reveal(document.activeElement)},{passive:true});vv.addEventListener('scroll',syncViewport,{passive:true});}
+  document.addEventListener('focusin',e=>reveal(e.target));
 })();
 </script>
 
