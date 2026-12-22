@@ -53,6 +53,53 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 html,body,body *{font-family:"Hind Siliguri","Noto Sans Bengali","Noto Serif Bengali",sans-serif!important;font-kerning:normal;text-rendering:optimizeLegibility;font-synthesis:none}
 button,input,select,textarea{line-height:1.6}
 /* Bengali text must remain selectable Unicode; avoid letter-spacing on Bengali glyphs. */
+
+/* Green + blue + white visual theme, with Bengali-safe typography. */
+:root{
+  --green:#07845f;--green2:#0aa879;--blue:#1769aa;--pale:#eaf6f2;
+  --ink:#18352f;--muted:#647b78;--line:#dce9e8;--bg:#f5f9fb;--white:#fff;
+  --shadow:0 5px 18px rgba(20,75,95,.07)
+}
+html,body,body *{
+  font-family:"Noto Sans Bengali","Hind Siliguri",sans-serif!important;
+  font-synthesis:none;letter-spacing:normal;word-spacing:normal;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility
+}
+body{background:var(--bg);color:var(--ink)}
+header.topbar{background:#fff;border-bottom:1px solid #dce9e8}
+.brand{color:var(--green)}
+.logo{background:linear-gradient(135deg,var(--green),var(--blue))}
+.panel,.stat,.dashboard-stat,.dashboard-panel{background:#fff;border-color:var(--line)}
+input,select,textarea{background:#fff;border-color:#d7e5e7;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}
+button{background:var(--green);color:#fff}
+button:hover{background:#066b50}
+button.secondary,.role-pill,.pill{background:#eaf2fb;color:var(--blue)}
+nav button{background:#eaf2fb;color:var(--blue)}
+nav button:not(.secondary){background:var(--blue);color:#fff}
+th{background:#f0f6fa;color:#526d7a}
+.notice{background:#eff6ff;border-color:#c9ddf4;color:#315878}
+.dashboard-hero{background:linear-gradient(120deg,#087b59 0%,#1769aa 100%);box-shadow:0 10px 24px rgba(23,105,170,.13)}
+.dashboard-stat .stat-icon,.quick-icon{background:#eaf6f2;color:var(--green)}
+.quick-action{background:#f5f9fc;border-color:var(--line)}
+.quick-action:hover{background:#eaf6f2;color:var(--green)}
+
+/* Compact login screen that resizes to the visible area above the mobile keyboard */
+html{scroll-padding-top:12px;scroll-padding-bottom:18px}
+#login.login{max-width:390px;margin:8px auto 14px;padding:12px;max-height:calc(var(--visible-vh, 100dvh) - 78px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scroll-behavior:auto}
+#login h2{font-size:19px;margin:0 0 5px}
+#login .notice{padding:7px 9px;font-size:10px;line-height:1.4}
+#login h3{font-size:14px;margin-top:9px!important;margin-bottom:3px}
+#login label{margin:5px 0 2px;font-size:11px}
+#login input{padding:7px 9px;min-height:38px;font-size:16px}
+#login button{padding:8px 10px;margin-top:7px!important;min-height:38px}
+#login hr{margin:9px 0!important}
+@media(max-width:600px){
+  main.main{padding-top:6px;padding-bottom:10px}
+  #login.login{margin:6px auto 10px;padding:10px;max-height:calc(var(--visible-vh, 100dvh) - 68px)}
+  #login .notice{font-size:10px}
+}
+
 </style></head>
 <body>
 <header class="topbar"><div class="brand"><div class="logo">৳</div> আমার হিসাব</div><div class="top-right"><span id="who" class="role-pill"></span><button id="logout" class="secondary hidden" onclick="logout()">লগআউট</button></div></header>
@@ -328,4 +375,47 @@ function settings(){return `<div class="panel"><h2>সেটিংস</h2><p>ল
 function changePin(){let p=newPin.value.trim();if(!p)return alert('নতুন PIN দিন');current.pin=p;save();alert('PIN পরিবর্তন হয়েছে')}
 function backup(){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=url;a.download='amar-hisab-backup.json';a.click();URL.revokeObjectURL(url)}
 function restore(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.users||!x.entries||!x.loans)throw 0;if(!confirm('বর্তমান ডাটা রিপ্লেস করে ব্যাকআপ Restore করবেন?'))return;db=x;save();current=db.users.find(u=>u.id===current.id)||db.users[0];render();alert('Restore সম্পন্ন')}catch(e){alert('ব্যাকআপ ফাইলটি সঠিক নয়')}};r.readAsText(f)}
-</script></body></html>
+</script>
+<script>
+// Track the actually visible mobile viewport; Android keyboards do not always resize 100dvh.
+(function(){
+  const login=document.getElementById('login');
+  const viewport=window.visualViewport;
+  function updateVisibleHeight(){
+    const h=viewport ? viewport.height : window.innerHeight;
+    document.documentElement.style.setProperty('--visible-vh',Math.max(240,h)+'px');
+  }
+  updateVisibleHeight();
+  if(viewport){viewport.addEventListener('resize',updateVisibleHeight);viewport.addEventListener('scroll',updateVisibleHeight);}
+  window.addEventListener('resize',updateVisibleHeight);
+  function revealField(field){
+    if(!login || !field || !field.matches('#login input'))return;
+    updateVisibleHeight();
+    // Wait for the keyboard animation, then scroll the login card itself if needed.
+    window.setTimeout(function(){
+      const cardRect=login.getBoundingClientRect();
+      const fieldRect=field.getBoundingClientRect();
+      const visibleBottom=viewport ? viewport.offsetTop+viewport.height : window.innerHeight;
+      const topLimit=Math.max(cardRect.top,8);
+      const bottomLimit=Math.min(cardRect.bottom,visibleBottom-12);
+      if(fieldRect.bottom>bottomLimit){
+        login.scrollTop += fieldRect.bottom-bottomLimit+18;
+      }else if(fieldRect.top<topLimit){
+        login.scrollTop -= topLimit-fieldRect.top+12;
+      }
+      // If the card itself is below the visible viewport, move the page as well.
+      const updated=field.getBoundingClientRect();
+      if(updated.bottom>visibleBottom-10 || updated.top<8){
+        field.scrollIntoView({behavior:'auto',block:'nearest'});
+      }
+    },320);
+  }
+  document.addEventListener('focusin',function(event){revealField(event.target);});
+  if(viewport)viewport.addEventListener('resize',function(){
+    const active=document.activeElement;
+    if(active && active.matches && active.matches('#login input'))revealField(active);
+  });
+})();
+</script>
+
+</body></html>
