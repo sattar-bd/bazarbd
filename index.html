@@ -100,22 +100,60 @@ html{scroll-padding-top:12px;scroll-padding-bottom:18px}
   #login .notice{font-size:10px}
 }
 
+
+/* Public landing page */
+.landing{max-width:850px;margin:14px auto 22px}
+.landing-hero{position:relative;overflow:hidden;border-radius:20px;padding:24px 22px;background:linear-gradient(120deg,#087b59,#1769aa);color:#fff;box-shadow:0 12px 28px rgba(23,105,170,.13)}
+.landing-hero h1{font-size:clamp(23px,5vw,32px);line-height:1.35;margin:5px 0 5px;max-width:78%;color:#fff}
+.landing-hero p{font-size:13px;color:#e5f4f2;margin:0;max-width:75%}.landing-kicker{font-size:11px;font-weight:700;letter-spacing:.2px;color:#d8f4e9}
+.landing-mark{position:absolute;right:22px;bottom:-35px;font-size:145px;line-height:1;color:#ffffff17;font-weight:700}
+.public-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.public-stat{position:relative;background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px 15px;box-shadow:var(--shadow);min-width:0}
+.public-stat-icon{float:right;width:32px;height:32px;border-radius:10px;background:#eaf6f2;color:var(--green);display:grid;place-items:center;font-size:17px;font-weight:700}
+.public-stat small{display:block;font-size:12px}.public-stat strong{display:inline-block;font-size:clamp(19px,4vw,25px);color:var(--ink);margin-top:7px;overflow-wrap:anywhere}.public-stat em{font-style:normal;font-size:11px;color:var(--muted);margin-left:5px}
+.login-options{display:grid;grid-template-columns:1.15fr .85fr;gap:11px;align-items:start}
+.login-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:var(--shadow);min-width:0}
+.login-card-heading{display:flex;align-items:center;gap:10px;margin-bottom:8px}.login-symbol,.admin-symbol{width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:#eaf6f2;color:var(--green);display:grid;place-items:center;font-size:19px}
+.login-card h2{font-size:18px;margin:0}.login-card-heading p{font-size:11px;color:var(--muted);margin:0}
+.login-card label{font-size:12px;margin:8px 0 3px}.login-card input{padding:10px 11px;border-radius:10px}
+.customer-login-btn{background:linear-gradient(100deg,#07845f,#1769aa);padding:11px 14px}.customer-login-btn span{float:right;font-size:18px;line-height:1}
+.login-help{font-size:10px;color:var(--muted);margin:8px 0 0}
+.admin-card{padding:0;overflow:hidden}.admin-toggle{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:#fff;color:var(--ink);padding:14px;border-radius:15px}.admin-toggle:hover{background:#f7fbfc}.admin-toggle>span:nth-child(2){flex:1}.admin-toggle b,.admin-toggle small{display:block}.admin-toggle b{font-size:13px}.admin-toggle small{font-size:10px;color:var(--muted);font-weight:400}.admin-toggle>span:last-child{font-size:20px;color:var(--blue)}#adminLoginFields{padding:0 14px 14px}.admin-login-btn{background:var(--blue)}
+.landing-footer{text-align:center;color:var(--muted);font-size:10px;margin:13px 0 0}
+@media(max-width:600px){.landing{margin:9px auto 16px}.landing-hero{padding:20px 16px;border-radius:16px}.landing-hero h1{max-width:85%;font-size:23px}.landing-hero p{max-width:85%;font-size:11px}.landing-mark{right:7px;font-size:112px;bottom:-26px}.public-stats{gap:7px;margin:9px 0}.public-stat{padding:10px}.login-options{grid-template-columns:1fr;gap:8px}.login-card{padding:12px}.admin-card{padding:0}.admin-toggle{padding:12px}}
 </style></head>
 <body>
 <header class="topbar"><div class="brand"><div class="logo">৳</div> আমার হিসাব</div><div class="top-right"><span id="who" class="role-pill"></span><button id="logout" class="secondary hidden" onclick="logout()">লগআউট</button></div></header>
 <main class="main">
-<section id="login" class="panel login">
-<h2>অ্যাকাউন্টে লগইন</h2>
-<div class="notice">অ্যাডমিন Firebase Authentication দিয়ে লগইন করবেন। গ্রাহকদের পুরোনো Login ID/PIN আপাতত স্থানীয় লগইনের জন্য রাখা হয়েছে।</div>
-<h3 style="margin-top:14px">অ্যাডমিন লগইন</h3>
-<label>ইমেইল</label><input id="adminEmail" type="email" autocomplete="username" value="sattar124@gmail.com" placeholder="অ্যাডমিন ইমেইল">
-<label>পাসওয়ার্ড</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Firebase Authentication password" onkeydown="if(event.key==='Enter')adminLogin()">
-<button style="width:100%;margin-top:10px" onclick="adminLogin()">Firebase দিয়ে লগইন</button>
-<hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
-<h3>গ্রাহক লগইন (অস্থায়ী)</h3>
-<label>Login ID</label><input id="loginId" autocomplete="username" placeholder="Login ID">
-<label>PIN</label><input id="loginPin" type="password" inputmode="numeric" placeholder="PIN" onkeydown="if(event.key==='Enter')customerLogin()">
-<button class="secondary" style="width:100%;margin-top:10px" onclick="customerLogin()">গ্রাহক লগইন</button>
+<section id="login" class="landing">
+  <div class="landing-hero">
+    <div class="landing-kicker">বিশ্বস্ত হিসাব ব্যবস্থাপনা</div>
+    <h1>আপনার হিসাব, এখন আরও সহজ</h1>
+    <p>জমা, বিনিয়োগ ও লেনদেনের হিসাব এক জায়গায় নিরাপদে দেখুন।</p>
+    <div class="landing-mark">৳</div>
+  </div>
+  <div class="public-stats">
+    <div class="public-stat"><span class="public-stat-icon">♙</span><small>মোট গ্রাহক</small><strong id="publicCustomerCount">—</strong><em>জন</em></div>
+    <div class="public-stat"><span class="public-stat-icon">৳</span><small>মোট ইনভেস্টমেন্ট</small><strong id="publicInvestment">—</strong><em>সর্বমোট</em></div>
+  </div>
+  <div class="login-options">
+    <section class="login-card customer-card">
+      <div class="login-card-heading"><span class="login-symbol">♙</span><div><h2>গ্রাহক লগইন</h2><p>আপনার আইডি ও PIN দিয়ে প্রবেশ করুন</p></div></div>
+      <label>গ্রাহক ID</label><input id="loginId" autocomplete="username" inputmode="numeric" placeholder="৪ ডিজিটের Login ID">
+      <label>PIN</label><input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="আপনার PIN" onkeydown="if(event.key==='Enter')customerLogin()">
+      <button class="customer-login-btn" style="width:100%;margin-top:12px" onclick="customerLogin()">আমার হিসাব দেখুন <span>→</span></button>
+      <p class="login-help">আপনার Login ID বা PIN না জানলে অ্যাডমিনের সঙ্গে যোগাযোগ করুন।</p>
+    </section>
+    <section class="login-card admin-card">
+      <button class="admin-toggle" type="button" onclick="toggleAdminLogin()"><span class="admin-symbol">⚙</span><span><b>অ্যাডমিন লগইন</b><small>ড্যাশবোর্ড পরিচালনা করুন</small></span><span id="adminChevron">＋</span></button>
+      <div id="adminLoginFields" class="hidden">
+        <label>ইমেইল</label><input id="adminEmail" type="email" autocomplete="username" value="sattar124@gmail.com" placeholder="অ্যাডমিন ইমেইল">
+        <label>পাসওয়ার্ড</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="Firebase Authentication password" onkeydown="if(event.key==='Enter')adminLogin()">
+        <button class="admin-login-btn" style="width:100%;margin-top:10px" onclick="adminLogin()">Firebase দিয়ে লগইন</button>
+      </div>
+    </section>
+  </div>
+  <p class="landing-footer">আমার হিসাব · সহজ, স্বচ্ছ ও নির্ভরযোগ্য</p>
 </section>
 <section id="app" class="hidden">
 <nav id="nav"></nav>
@@ -172,6 +210,9 @@ function save(){
       try{
         cloudWriteInProgress=true;
         await cloudDb.collection('appData').doc('main').set({data:cloudSafeData(db),ownerEmail:'sattar124@gmail.com',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        const publicUsers=(db.users||[]).filter(u=>u.role==='user');const publicInvestment=(db.loans||[]).reduce((sum,l)=>sum+(Number(l.principal)||0),0);
+        await cloudDb.collection('publicStats').doc('summary').set({customerCount:publicUsers.length,totalInvestment:publicInvestment,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+        renderPublicStats(db);
         setCloudStatus('Firebase-এ সেভ হয়েছে',true);
       }catch(err){console.error('Cloud save failed',err);setCloudStatus('Firebase সেভ ব্যর্থ: Security Rules পরীক্ষা করুন',false)}
       finally{cloudWriteInProgress=false}
@@ -210,6 +251,9 @@ async function adminLogin(){
     setCloudStatus('Firebase ক্লাউড সিঙ্ক চালু',true);
   }catch(err){console.error(err);try{await firebaseAuth.signOut()}catch(_){};cloudSyncEnabled=false;let detail=err.code==='permission-denied'?'Firestore অনুমতি দেয়নি। Firebase Console → Firestore Database → Rules-এ নতুন firestore.rules কোড বসিয়ে Publish করুন। বিশেষ করে আগের নিয়মে email_verified == true থাকলে সেটি সরাতে হবে।':(err.code==='auth/invalid-credential'||err.code==='auth/wrong-password'?'ইমেইল বা পাসওয়ার্ড সঠিক নয়। Firebase Authentication → Users-এ অ্যাডমিন অ্যাকাউন্ট আছে কি না যাচাই করুন।':(err.message||err));alert('অ্যাডমিন লগইন সম্পন্ন হয়নি।\n\n'+detail);}
 }
+function toggleAdminLogin(){const box=document.getElementById('adminLoginFields'),chev=document.getElementById('adminChevron');box.classList.toggle('hidden');chev.textContent=box.classList.contains('hidden')?'＋':'−';if(!box.classList.contains('hidden'))setTimeout(()=>document.getElementById('adminEmail').focus(),80)}
+function renderPublicStats(data){const users=(data?.users||[]).filter(u=>u.role==='user');const investment=(data?.loans||[]).reduce((sum,l)=>sum+(Number(l.principal)||0),0);const count=document.getElementById('publicCustomerCount'),amount=document.getElementById('publicInvestment');if(count)count.textContent=users.length.toLocaleString('bn-BD');if(amount)amount.textContent=money(investment)}
+function loadPublicStats(){if(!cloudDb)return;cloudDb.collection('publicStats').doc('summary').get().then(s=>{if(s.exists){const d=s.data()||{};const c=document.getElementById('publicCustomerCount'),a=document.getElementById('publicInvestment');if(c)c.textContent=Number(d.customerCount||0).toLocaleString('bn-BD');if(a)a.textContent=money(d.totalInvestment||0)}}).catch(err=>console.warn('Public summary is not available:',err.message))}
 function customerLogin(){let id=document.getElementById('loginId').value.trim(),pin=document.getElementById('loginPin').value;let u=db.users.find(x=>x.role==='user'&&x.id===id&&x.pin===pin);if(!u){alert('Login ID অথবা PIN সঠিক নয়');return}if(firebaseAuth&&firebaseAuth.currentUser){cloudSyncEnabled=true}else{cloudSyncEnabled=false}current=u;localStorage.setItem('mmm_remember_customer',id);enterApp()}
 function restoreCustomerSession(){if(firebaseAuth&&firebaseAuth.currentUser)return;let id=localStorage.getItem('mmm_remember_customer');if(!id)return;let u=db.users.find(x=>x.role==='user'&&x.id===id);if(u){current=u;cloudSyncEnabled=false;enterApp()}}
 // Restore an existing Firebase admin session when the app is reopened.
@@ -237,7 +281,7 @@ if(firebaseAuth){
     }finally{restoringAdminSession=false;}
   });
 }
-window.addEventListener('load',()=>setTimeout(restoreCustomerSession,500));
+window.addEventListener('load',()=>{renderPublicStats(db);loadPublicStats();setTimeout(restoreCustomerSession,500)});
 function enterApp(){document.getElementById('login').classList.add('hidden');document.getElementById('app').classList.remove('hidden');document.getElementById('logout').classList.remove('hidden');document.getElementById('who').textContent=current.name;tab='home';render()}
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -403,48 +447,78 @@ function changePin(){let p=newPin.value.trim();if(!p)return alert('নতুন 
 function backup(){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=url;a.download='amar-hisab-backup.json';a.click();URL.revokeObjectURL(url)}
 function restore(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.users||!x.entries||!x.loans)throw 0;if(!confirm('বর্তমান ডাটা রিপ্লেস করে ব্যাকআপ Restore করবেন?'))return;db=x;save();current=db.users.find(u=>u.id===current.id)||db.users[0];render();alert('Restore সম্পন্ন')}catch(e){alert('ব্যাকআপ ফাইলটি সঠিক নয়')}};r.readAsText(f)}
 </script>
+<style>
+/* Keep the login area scrollable when the on-screen keyboard reduces the viewport. */
+#login{scroll-behavior:smooth;scroll-padding:14px 0;overscroll-behavior:contain}
+#login input{scroll-margin:18px 0}
+@media(max-width:760px){body.keyboard-open #login{overflow-y:auto;overflow-x:hidden;max-height:var(--login-visible-height,calc(100dvh - 16px));padding-bottom:18px}}
+</style>
 <script>
-// Keep the focused login field visible above Android/iOS on-screen keyboards.
+// Automatically move the active login field above the Android/iOS keyboard.
 (function(){
   const login=document.getElementById('login');
   if(!login)return;
-  const vv=window.visualViewport;
-  let revealTimer=null;
-  function syncViewport(){
-    const height=vv ? vv.height : window.innerHeight;
-    const top=vv ? vv.offsetTop : 0;
-    document.documentElement.style.setProperty('--visible-vh',Math.max(220,height)+'px');
-    document.documentElement.style.setProperty('--visible-top',Math.max(0,top)+'px');
-    login.style.maxHeight=Math.max(180,height- top - 78)+'px';
+  const viewport=window.visualViewport;
+  let timers=[];
+  function visibleArea(){
+    return {top:viewport?viewport.offsetTop:0,bottom:(viewport?viewport.offsetTop+viewport.height:window.innerHeight),height:viewport?viewport.height:window.innerHeight};
   }
-  function reveal(field){
+  function syncViewport(){
+    const area=visibleArea();
+    const keyboardOpen=!!(viewport && window.innerHeight-area.height>110);
+    document.body.classList.toggle('keyboard-open',keyboardOpen);
+    document.documentElement.style.setProperty('--visible-vh',Math.max(220,area.height)+'px');
+    document.documentElement.style.setProperty('--login-visible-height',Math.max(190,area.height-12)+'px');
+    if(keyboardOpen){
+      login.style.maxHeight=Math.max(190,area.height-12)+'px';
+      login.style.overflowY='auto';
+    }else{
+      login.style.maxHeight='';
+      login.style.overflowY='';
+    }
+  }
+  function moveFieldAboveKeyboard(field){
     if(!field || !field.matches('#login input') || login.classList.contains('hidden'))return;
     syncViewport();
-    [120,350,650].forEach(delay=>setTimeout(()=>{
+    const area=visibleArea();
+    // First ensure the login section itself is in the visible screen area.
+    const section=login.getBoundingClientRect();
+    if(section.top<area.top+6) window.scrollBy({top:section.top-area.top-8,behavior:'smooth'});
+    // Scroll within the login section when its content is taller than the visible area.
+    const r=field.getBoundingClientRect();
+    const safeTop=area.top+14;
+    const safeBottom=area.bottom-22;
+    if(r.bottom>safeBottom){
+      const amount=r.bottom-safeBottom+18;
+      if(login.scrollHeight>login.clientHeight+2) login.scrollBy({top:amount,behavior:'smooth'});
+      else window.scrollBy({top:amount,behavior:'smooth'});
+    }else if(r.top<safeTop){
+      const amount=safeTop-r.top+12;
+      if(login.scrollTop>0)login.scrollBy({top:-amount,behavior:'smooth'});
+      else window.scrollBy({top:-amount,behavior:'smooth'});
+    }
+    // A final check after the keyboard animation handles devices that resize late.
+    requestAnimationFrame(()=>{
       if(document.activeElement!==field)return;
-      const visibleTop=vv ? vv.offsetTop : 0;
-      const visibleBottom=visibleTop+(vv ? vv.height : window.innerHeight);
-      const card=login.getBoundingClientRect();
-      const input=field.getBoundingClientRect();
-      // Bring the card into the visible viewport, then scroll inside the card.
-      if(card.top<visibleTop+6) window.scrollBy(0,card.top-visibleTop-8);
-      else if(card.bottom>visibleBottom-8 && login.scrollHeight<=login.clientHeight+2) window.scrollBy(0,card.bottom-visibleBottom+12);
-      const r=field.getBoundingClientRect();
-      const usableBottom=Math.min(visibleBottom-18,login.getBoundingClientRect().bottom-10);
-      if(r.bottom>usableBottom) login.scrollTop += r.bottom-usableBottom+22;
-      else if(r.top<visibleTop+12) login.scrollTop -= visibleTop+12-r.top+12;
-      // Final browser-level adjustment handles keyboards that pan the visual viewport.
-      const finalRect=field.getBoundingClientRect();
-      if(finalRect.bottom>visibleBottom-12 || finalRect.top<visibleTop+4){
-        field.scrollIntoView({behavior:'smooth',block:'center'});
+      const latest=field.getBoundingClientRect();
+      const now=visibleArea();
+      if(latest.bottom>now.bottom-18 || latest.top<now.top+8){
+        field.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
       }
-    },delay));
+    });
+  }
+  function scheduleReveal(field){
+    timers.forEach(clearTimeout);timers=[];
+    [80,220,420,700].forEach(delay=>timers.push(setTimeout(()=>moveFieldAboveKeyboard(field),delay)));
   }
   syncViewport();
-  window.addEventListener('resize',syncViewport,{passive:true});
-  window.addEventListener('orientationchange',()=>setTimeout(syncViewport,250),{passive:true});
-  if(vv){vv.addEventListener('resize',()=>{syncViewport();reveal(document.activeElement)},{passive:true});vv.addEventListener('scroll',syncViewport,{passive:true});}
-  document.addEventListener('focusin',e=>reveal(e.target));
+  document.addEventListener('focusin',event=>scheduleReveal(event.target));
+  if(viewport){
+    viewport.addEventListener('resize',()=>{syncViewport();moveFieldAboveKeyboard(document.activeElement)},{passive:true});
+    viewport.addEventListener('scroll',()=>moveFieldAboveKeyboard(document.activeElement),{passive:true});
+  }
+  window.addEventListener('resize',()=>{syncViewport();moveFieldAboveKeyboard(document.activeElement)},{passive:true});
+  window.addEventListener('orientationchange',()=>setTimeout(()=>{syncViewport();moveFieldAboveKeyboard(document.activeElement)},300),{passive:true});
 })();
 </script>
 
